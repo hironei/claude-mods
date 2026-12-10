@@ -19,7 +19,21 @@ Codex ◔ 5h 32%  ◑ 7d 78% あと3日 | Claude ◔ 5h 18%  ◑ 7d 41% あと23
 - Codex の表示には、Codex CLI（`codex`）が PATH から実行でき、`codex login` でログイン済みであること。ログインは Mod では代行しません。
 - Claude の表示には、Claude のサブスクリプションが必要です（「知っておくこと」を参照）。
 
-この Mod は plugin として、フォルダ単位で読み込みます。
+### マーケットプレイスからインストールする（推奨）
+
+Claude Code 2.1.275 以降で使えます。ターミナルのセッションで、次の 1 行を入力します。
+
+```
+/plugin install agent-usage --marketplace hironei/claude-mods
+```
+
+マーケットプレイスの追加を確認されたら `y` で答え、続けてインストール先の範囲（スコープ）を選びます。シェルからは `claude plugin install agent-usage --marketplace hironei/claude-mods` でも入れられます。
+
+Desktop では `/plugin` が動きません。プロンプト欄の「＋」から Plugins を開き、Add marketplace で `hironei/claude-mods` を追加して、Add plugin で `agent-usage` を選びます。
+
+### フォルダから読み込む（手元で試す場合）
+
+この Mod は plugin として、フォルダ単位でも読み込めます。
 
 1. このフォルダ（`agent-usage`）を任意の場所に置きます。
 2. 次のどちらかで読み込みます。
@@ -36,7 +50,7 @@ claude plugin test <agent-usage フォルダ>
 
 ## 削除
 
-`--plugin-dir` の指定、または `CLAUDE_CODE_PLUGIN_DIRS` の該当パスを外し、セッションを再起動します。フォルダを削除すれば、Mod 本体は取り除けます。一時的に止めるだけなら、「有効・無効の切り替え」を使います。
+マーケットプレイスから入れた場合は、`/plugin` の管理画面からアンインストールします。フォルダから読み込んでいる場合は、`--plugin-dir` の指定、または `CLAUDE_CODE_PLUGIN_DIRS` の該当パスを外し、セッションを再起動します。フォルダを削除すれば、Mod 本体は取り除けます。一時的に止めるだけなら、「有効・無効の切り替え」を使います。
 
 Codex の取得結果の共有キャッシュだけは、Claude Code の設定領域のストアに残ります。入っているのは使用済み割合、窓の種別、リセット時刻、取得時刻・試行時刻、状態の種別だけで、識別子や認証情報は含みません。このキャッシュを消す手段は用意していません。再導入すれば、そのまま再利用されます。
 
