@@ -7,14 +7,24 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { UsageCacheState } from '../types'
 import { INTERVAL_MS, REDRAW_MS, createUsageService } from './lib/fetcher'
 import type { UsageService } from './lib/fetcher'
-import { EMPTY_CACHE, buildView, displayNow, newDisplayClock } from './lib/usage'
+import type { ClaudeWindows, UsageView } from './lib/usage'
+import {
+  EMPTY_CACHE,
+  buildClaudeView,
+  buildView,
+  claudeExpiry,
+  displayNow,
+  newClaudeClock,
+  newDisplayClock,
+  parseClaudeLimits,
+} from './lib/usage'
 import { buildBand } from './lib/view'
 
-const COMMAND = 'codex-usage'
-const CONFIG_KEY = 'codex-usage.enabled'
+const COMMAND = 'agent-usage'
+const CONFIG_KEY = 'agent-usage.enabled'
 
 // 描画用の状態。形を変えるときは shape のタグを変える（再読み込みをまたいで残るため）。
-const cacheState = atom({ plugin: 'codex-usage', key: 'cache' } as const, EMPTY_CACHE as UsageCacheState, {
+const cacheState = atom({ plugin: 'agent-usage', key: 'cache' } as const, EMPTY_CACHE as UsageCacheState, {
   shape: 'cache-1',
 })
 
@@ -30,6 +40,8 @@ type Runtime = {
   lastShown: string
   /** 描画に使う現在時刻の単調化（時計の巻き戻りで期限切れが戻らないようにする）。 */
   displayClock: ReturnType<typeof newDisplayClock>
+  /** Claude の期限切れの記憶（枠ごとの最大のリセット時刻。Codex の取得成功とは独立）。 */
+  claudeClock: ReturnType<typeof newClaudeClock>
 }
 
 /** Windows の Desktop だけを対象にするため、エンジンの OS を判定する（結果は保持する）。 */
@@ -39,6 +51,19 @@ async function checkWindows($: EngineInterface, runtime: Runtime): Promise<boole
     runtime.isWindows = machine.sysname === 'Windows_NT'
   }
   return runtime.isWindows
+}
+
+/**
+ * Claude の使用量（直近の API 応答が報告した 5h / 7d）を読む。外部通信はせず、キャッシュにも書かない。
+ * 呼び出しに失敗したら null（未取得扱い）にして、例外は外へ出さない。
+ */
+async function readClaude($: EngineInterface): Promise<ClaudeWindows | null> {
+  try {
+    const usage = await $.session.usage()
+    return parseClaudeLimits(usage.rateLimits)
+  } catch {
+    return null
+  }
 }
 
 // 定期取得を止め、起動中の子プロセスを閉じる。
@@ -120,6 +145,7 @@ async function launch($: EngineInterface, runtime: Runtime) {
 
 export const register: Register = (on, options) => {
   const isEnabled = options.enabled !== false
+  const showClaude = options.showClaude !== false
   const runtime: Runtime = {
     service: null,
     interval: null,
@@ -128,13 +154,14 @@ export const register: Register = (on, options) => {
     isWindows: null,
     lastShown: '',
     displayClock: newDisplayClock(),
+    claudeClock: newClaudeClock(),
   }
 
   on('session.start', async ($, e, next) => {
     try {
       await $.command.register({
         name: COMMAND,
-        description: 'Codex 使用量の表示を切り替える（on / off / status）',
+        description: 'Codex と Claude の使用量表示を切り替える（on / off / status）',
         argumentHint: '[on|off|status]',
       })
       if (isEnabled) await launch($, runtime)
@@ -171,7 +198,7 @@ export const register: Register = (on, options) => {
       }
       if (arg === '' || arg === 'status') {
         return {
-          text: `現在は${isEnabled ? '有効' : '無効'}です。/${COMMAND} on|off で切り替えます。`,
+          text: `現在は${isEnabled ? '有効' : '無効'}です（Claude 使用量の併記: ${showClaude ? '表示' : '非表示'}）。/${COMMAND} on|off で切り替えます。`,
           isTextDisplayOnly: true,
         }
       }
@@ -189,7 +216,15 @@ export const register: Register = (on, options) => {
 
       const now = await $.clock.now()
       const cache = await read($, cacheState)
-      return buildBand($.ui.resolve(e), buildView(cache, now, INTERVAL_MS, displayNow(runtime.displayClock, cache, now)))
+      const shownNow = displayNow(runtime.displayClock, cache, now)
+      // Claude の取得は Codex の取得・失敗とは独立。無効なら session.usage() も呼ばない。
+      let claude: UsageView | null = null
+      if (showClaude) {
+        const windows = await readClaude($)
+        // Claude の期限判定は、Codex ではなく、枠ごとに覚えた期限切れのリセット時刻で行う。
+        claude = buildClaudeView(windows, now, claudeExpiry(runtime.claudeClock, windows, now))
+      }
+      return buildBand($.ui.resolve(e), buildView(cache, now, INTERVAL_MS, shownNow), claude)
     } catch {
       return next(e)
     }

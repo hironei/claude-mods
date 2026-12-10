@@ -680,7 +680,7 @@ test('A が消失してロックが残り続けるとき、B は同じロック�
 
 // ------------------------------------------------------------ 子プロセスの追跡とロック
 
-const ENDED = new Error('codex-usage: process.close: takes a token this hooks module holds open (host check)')
+const ENDED = new Error('agent-usage: process.close: takes a token this hooks module holds open (host check)')
 
 test('終了済みの判定: 実測した拒否文言の完全一致（Mod 名の接頭辞と空白・大文字小文字の違いは許す）だけ', () => {
   expect(isEndedRejection(ENDED)).toBe(true)
@@ -688,10 +688,10 @@ test('終了済みの判定: 実測した拒否文言の完全一致（Mod 名�
   expect(isEndedRejection(new Error('x:  PROCESS.close: takes a token this hooks module holds open (host check) '))).toBe(true)
   for (const text of [
     'process.close: takes a token this hooks module holds open',
-    'codex-usage: process.close: takes a token this hooks module holds open (host check) unknown',
-    'unknown: codex-usage: process.close: takes a token this hooks module holds open (host check)',
-    'codex-usage: process.read: takes a token this hooks module holds open (host check)',
-    'codex-usage: process.close: takes a token this hooks module holds open (host check)!',
+    'agent-usage: process.close: takes a token this hooks module holds open (host check) unknown',
+    'unknown: agent-usage: process.close: takes a token this hooks module holds open (host check)',
+    'agent-usage: process.read: takes a token this hooks module holds open (host check)',
+    'agent-usage: process.close: takes a token this hooks module holds open (host check)!',
     'already closed',
     'unknown close failure',
     'process not found',
@@ -708,7 +708,7 @@ test('追跡: 終了済みの拒否だけは追跡を外し、似た文言の失
   await svcEnded.dispose()
   expect(ended.closeAttempts.length).toBe(attempts)
 
-  for (const message of ['unknown close failure', 'already closed by something', 'codex-usage: process.close: takes a token this hooks module holds open']) {
+  for (const message of ['unknown close failure', 'already closed by something', 'agent-usage: process.close: takes a token this hooks module holds open']) {
     const fake = makeFake({ reply: okReplies(result), closeFailures: -1, closeError: new Error(message) })
     const svc = serviceFor(fake, makeStore().store, { now: 1_000_000 })
     await svc.tick()

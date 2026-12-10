@@ -17,6 +17,6 @@ export type UsageCacheState = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'codex-usage': { cache: Shaped<UsageCacheState> }
+    'agent-usage': { cache: Shaped<UsageCacheState> }
   }
 }

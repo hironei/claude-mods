@@ -10,7 +10,7 @@ export const INTERVAL_MS = 180_000
 /** 再描画の要求だけを行う周期（取得はしない）。 */
 export const REDRAW_MS = 30_000
 export const TIMEOUT_MS = 15_000
-export const CLIENT_NAME = 'codex-usage'
+export const CLIENT_NAME = 'agent-usage'
 export const CLIENT_VERSION = '0.1.0'
 /** シェルを介さず argv で起動する。 */
 export const CODEX_ARGV: readonly string[] = ['codex', 'app-server']
