@@ -1,0 +1,20 @@
+{
+  "name": "agent-usage",
+  "version": "0.1.0",
+  "description": "Codex と Claude の 5 時間・週間の使用済み割合を、入力欄の上に円形リングで 1 行表示します（Windows 版 Desktop 向け）。",
+  "userConfig": {
+    "enabled": {
+      "type": "boolean",
+      "title": "使用量の表示を有効にする",
+      "description": "オフにすると Codex と Claude の表示（| を含む）をすべて消し、定期取得と codex app-server の起動を止めます。",
+      "default": true
+    },
+    "showClaude": {
+      "type": "boolean",
+      "title": "Claude 使用量も併記する",
+      "description": "オフにすると、Claude の使用量と区切りの縦線を表示しません。Codex の表示と取得には影響しません。",
+      "default": true
+    }
+  },
+  "types": "./types/index.d.ts"
+}
