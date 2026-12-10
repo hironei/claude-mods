@@ -1,0 +1,5 @@
+{
+  "name": "claude-mods",
+  "owner": { "name": "hironei" },
+  "plugins": [{ "name": "agent-usage", "source": "./mods/agent-usage" }]
+}
